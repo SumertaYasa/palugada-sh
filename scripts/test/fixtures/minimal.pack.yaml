@@ -1,0 +1,13 @@
+# pack: minimal
+# Variabel yang tersedia di meme:
+#   {cmd}  → command asli
+#   {args} → argumen user
+pack: minimal
+description: "Pack fixture untuk test parser."
+commands:
+  kelar:
+    as: clear
+    meme: Kelar beresin layar.
+  celar:
+    as: clear
+    meme: "Celar? Maksud lu 'kelar'? Sama-sama, nak. ({args})"

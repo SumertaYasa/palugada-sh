@@ -9,7 +9,7 @@ FAIL=0
 
 _assert_fail() {
   local label="$1" detail="$2"
-  printf 'FAIL: %s\n      %s\n' "$label" "$detail"
+  printf 'FAIL: %s\n      %s\n' "$label" "$detail" >&2
   FAIL=$((FAIL + 1))
   return 1
 }
@@ -57,7 +57,7 @@ run_all_tests() {
   local t rc
   for t in $(declare -F | awk '$3 ~ /^test_/ {print $3}'); do
     rc=0
-    "$t" >/dev/null 2>&1 || rc=$?
+    "$t" || rc=$?
     if [ "$rc" -ne 0 ]; then
       printf '  [FAIL] %s\n' "$t"
       FAIL=$((FAIL + 1))
