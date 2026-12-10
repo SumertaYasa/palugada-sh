@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# palugada-sh entry point — satu-satunya file yang di-source dari rc pengguna.
+# installer menambahkan baris: [ -f ".../palugada.sh" ] && source ".../palugada.sh"
+#
+# Ini file kecil dengan tanggung jawab besar: memuat engine + wrapper,
+# dan TIDAK MEMASANG hook command_not_found apa pun (PRD §4.3 — kata kunci
+# terdaftar saja; command tak dikenal lewat begitu saja).
+
+PALUGADA_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# shellcheck source=engine/lib/switch.sh
+source "$PALUGADA_ROOT/engine/lib/switch.sh"
+# shellcheck source=engine/lib/dispatch.sh
+source "$PALUGADA_ROOT/engine/lib/dispatch.sh"
+# shellcheck source=engine/wrappers.sh
+source "$PALUGADA_ROOT/engine/wrappers.sh"
+unset PALUGADA_ROOT
+
+palugada() {
+  case "${1:-}" in
+    on) palugada_set on ;;
+    off) palugada_set off ;;
+    status) palugada_status ;;
+    *)
+      printf 'palugada — "apa lu mau, gua ada"\n'
+      printf 'usage: palugada {on|off|status}   (status sekarang: %s)\n' "$(palugada_status)"
+      ;;
+  esac
+}
