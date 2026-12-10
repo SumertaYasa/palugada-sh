@@ -111,7 +111,7 @@ commands:
 ### 4.5 Instalasi & uninstall yang bersih
 
 ```bash
-git clone https://github.com/<owner>/palugada-sh.git
+git clone https://github.com/SumertaYasa/palugada-sh.git
 cd palugada-sh
 ./install.sh
 ```

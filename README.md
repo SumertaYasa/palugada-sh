@@ -1,6 +1,6 @@
 # palugada-sh
 
-[![CI](https://github.com/<owner>/palugada-sh/actions/workflows/ci.yml/badge.svg)](https://github.com/<owner>/palugada-sh/actions/workflows/ci.yml)
+[![CI](https://github.com/SumertaYasa/palugada-sh/actions/workflows/ci.yml/badge.svg)](https://github.com/SumertaYasa/palugada-sh/actions/workflows/ci.yml)
 
 > "Apa lu mau, gua ada." — terminal lu, tapi ada emak sama tongkrongannya.
 
@@ -16,7 +16,7 @@ Antri kopinya dulu, 5 detik. Yang penting bonding.
 ## Pasang
 
 ```bash
-git clone https://github.com/<owner>/palugada-sh.git
+git clone https://github.com/SumertaYasa/palugada-sh.git
 cd palugada-sh && ./install.sh
 ```
 
