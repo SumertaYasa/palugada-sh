@@ -27,3 +27,10 @@ palugada() {
       ;;
   esac
 }
+
+# dipanggil-emak: help ala pack disuruh-emak.
+# Bukan entry pack (lihat komentar di packs/disuruh-emak.pack.yaml) —
+# 'as' wajib command dasar, jadi ia function bawaan entry point ini.
+dipanggil-emak() {
+  palugada "$@"
+}

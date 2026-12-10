@@ -1,0 +1,18 @@
+# pack: tongkrongan
+# Bahasa anak kos, tongkrongan, nongkrong.
+
+pack: tongkrongan
+description: "Bahasa tongkrongan untuk terminal lu."
+commands:
+  ngopi:
+    as: sleep
+    meme: "Antri kopinya dulu, {args} detik. Yang penting bonding."
+  mantap:
+    as: "true"
+    meme: "Mantap. Lanjut."
+  zonk:
+    as: "false"
+    meme: "Zonk! Coba lagi besok."
+  antri:
+    as: wait
+    meme: "Sabar, antri dulu: {args}. Baru ospek juga rasanya."

@@ -4,5 +4,12 @@ ENGINE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/dispatch.sh
 source "$ENGINE_DIR/lib/dispatch.sh"
 unset ENGINE_DIR
-kelar() { palugada_run 'clear' 'Kelar beresin layar.' "$@"; }
-celar() { palugada_run 'clear' 'Celar? Maksud lu '\''kelar'\''? Sama-sama, nak. ({args})' "$@"; }
+kelar() { palugada_run 'clear' 'Kelar beresin layar. Emak bangga.' "$@"; }
+celar() { palugada_run 'clear' 'Celar? Maksud lu '\''kelar'\''? Sama-sama, nak.' "$@"; }
+siapin-piring() { palugada_run 'mkdir' 'Waduh, mau makan, ya? Piring udah disiapin: {args}.' "$@"; }
+tempel-stiker() { palugada_run 'touch' 'Stiker '\''{args}'\'' udah ditempel rapi di dinding folder.' "$@"; }
+sapu-debu() { palugada_run 'rmdir' 'Karpet '\''{args}'\'' udah disapu. Asal kosong, ya — emak nggak mau patahin barang.' "$@"; }
+ngopi() { palugada_run 'sleep' 'Antri kopinya dulu, {args} detik. Yang penting bonding.' "$@"; }
+mantap() { palugada_run 'true' 'Mantap. Lanjut.' "$@"; }
+zonk() { palugada_run 'false' 'Zonk! Coba lagi besok.' "$@"; }
+antri() { palugada_run 'wait' 'Sabar, antri dulu: {args}. Baru ospek juga rasanya.' "$@"; }

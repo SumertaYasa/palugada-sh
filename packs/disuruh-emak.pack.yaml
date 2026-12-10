@@ -1,0 +1,28 @@
+# pack: disuruh-emak
+# Perintah-perintah emak untuk terminal lu.
+#
+# Catatan arsitektur (keputusan desain, PRD Task 9):
+#   'dipanggil-emak' (help) BUKAN entry pack — karena 'as' wajib command dasar.
+#   Ia didefinisikan sebagai function bawaan di palugada.sh, memanggil
+#   'palugada' tanpa argumen (usage). Jangan dideklarasikan di sini.
+#
+# Variabel di meme: {cmd} = command asli, {args} = argumen user.
+
+pack: disuruh-emak
+description: "Perintah-perintah emak untuk terminal lu."
+commands:
+  kelar:
+    as: clear
+    meme: "Kelar beresin layar. Emak bangga."
+  celar:
+    as: clear
+    meme: "Celar? Maksud lu 'kelar'? Sama-sama, nak."
+  siapin-piring:
+    as: mkdir
+    meme: "Waduh, mau makan, ya? Piring udah disiapin: {args}."
+  tempel-stiker:
+    as: touch
+    meme: "Stiker '{args}' udah ditempel rapi di dinding folder."
+  sapu-debu:
+    as: rmdir
+    meme: "Karpet '{args}' udah disapu. Asal kosong, ya — emak nggak mau patahin barang."
