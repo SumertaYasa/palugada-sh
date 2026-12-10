@@ -1,0 +1,5 @@
+# pack: invalid-missing-meme
+description: "Pack dengan command tanpa meme — HARUS ditolak validator."
+commands:
+  tanpa-meme:
+    as: clear

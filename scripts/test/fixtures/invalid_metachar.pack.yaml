@@ -1,0 +1,10 @@
+# pack: invalid-metachar  ← nama pack; field asli di bawah
+pack: invalid-metachar
+description: "Pack dengan 'as' berisi metacharacter — HARUS ditolak validator."
+commands:
+  jahat:
+    as: "rm -rf $HOME"
+    meme: "Percobaan injeksi."
+  ok-command:
+    as: clear
+    meme: "Yang ini sah."
