@@ -8,6 +8,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/framework.sh"
 REPO="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
+TEST_TMPDIR="$(new_tmpdir)"
+trap 'rm -rf "$TEST_TMPDIR"' EXIT
+
 run_ci_step() {
   local label="$1"
   shift
@@ -21,8 +24,9 @@ run_ci_step() {
 
 test_shellcheck_available_and_clean() {
   if ! command -v shellcheck >/dev/null 2>&1; then
-    _assert_fail "shellcheck" "shellcheck tidak terpasang — pasang dulu: apt install shellcheck / brew install shellcheck / winget install shellcheck"
-    return 1
+    # Ruling: lokal tanpa shellcheck = SKIP (CI tetap menegakkan).
+    printf 'SKIP: shellcheck tidak terpasang — pasang dulu: apt install shellcheck / brew install shellcheck / winget install shellcheck\n' >&2
+    return 0
   fi
   # Semua .sh di repo, satu per satu — tanpa xargs (daftar kosong / path
   # ber-spasi membuat xargs menggantung atau pecah).

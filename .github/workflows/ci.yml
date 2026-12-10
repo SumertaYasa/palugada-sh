@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        shell: [bash, zsh]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell == 'zsh' && 'zsh {0}' || 'bash {0}' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck (macOS)
+        if: runner.os == 'macOS'
+        run: brew install shellcheck
+
+      - name: Install shellcheck (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Lint semua script
+        run: |
+          find . -name '*.sh' -not -path './.git/*' -not -path './.superpowers/*' \
+            -print0 | xargs -0 shellcheck
+
+      - name: Validasi pack
+        run: ./scripts/validate-packs.sh packs/*.pack.yaml
+
+      - name: Wrappers harus mutakhir
+        run: |
+          ./scripts/generate-wrappers.sh packs/*.pack.yaml > /tmp/wrappers-regen.sh
+          diff -u engine/wrappers.sh /tmp/wrappers-regen.sh
+
+      - name: Suite test
+        run: bash scripts/test/run-all.sh
