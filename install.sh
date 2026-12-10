@@ -31,9 +31,15 @@ if [ -f "$rc_file" ] && grep -qxF "$line" "$rc_file"; then
 fi
 
 # Penjagaan newline: rc tanpa newline di akhir tidak boleh menyatu dengan baris kita.
+# Catatan guard dicatat agar uninstall bisa memulihkan rc byte-per-byte.
+guard=0
 if [ -f "$rc_file" ] && [ -s "$rc_file" ] && [ "$(tail -c 1 "$rc_file" | od -An -c | tr -d ' \n')" != "\n" ]; then
   printf '\n' >> "$rc_file"
+  guard=1
 fi
 
 printf '%s\n' "$line" >> "$rc_file"
+mkdir -p "$HOME/.palugada"
+printf 'guard=%s\n' "$guard" > "$HOME/.palugada/last-install"
+
 printf 'palugada: terpasang. Buka terminal baru, atau: source %s\n' "$rc_file"
