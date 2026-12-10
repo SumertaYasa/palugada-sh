@@ -1,5 +1,7 @@
 # palugada-sh
 
+[![CI](https://github.com/<owner>/palugada-sh/actions/workflows/ci.yml/badge.svg)](https://github.com/<owner>/palugada-sh/actions/workflows/ci.yml)
+
 > "Apa lu mau, gua ada." — terminal lu, tapi ada emak sama tongkrongannya.
 
 Ketik `clear` jadi `celar`? Di sini malah dibales: *"Celar? Maksud lu 'kelar'? Sama-sama, nak."* — dan layarnya tetap ke-clear. Typo yang terdengar Indonesia itu **konten**, bukan bug.

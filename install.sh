@@ -31,7 +31,13 @@ if [ -f "$rc_file" ] && grep -qxF "$line" "$rc_file"; then
 fi
 
 # Penjagaan newline: rc tanpa newline di akhir tidak boleh menyatu dengan baris kita.
-# Catatan guard dicatat agar uninstall bisa memulihkan rc byte-per-byte.
+# Konteks pemulihan untuk uninstall (final review C4/M1/M2): path rc, apakah
+# rc sudah ada sebelumnya, dan apakah guard newline ditambahkan.
+state_home="${PALUGADA_HOME:-$HOME/.palugada}"
+mkdir -p "$state_home"
+
+if [ -f "$rc_file" ]; then rc_existed=1; else rc_existed=0; fi
+
 guard=0
 if [ -f "$rc_file" ] && [ -s "$rc_file" ] && [ "$(tail -c 1 "$rc_file" | od -An -c | tr -d ' \n')" != "\n" ]; then
   printf '\n' >> "$rc_file"
@@ -39,7 +45,10 @@ if [ -f "$rc_file" ] && [ -s "$rc_file" ] && [ "$(tail -c 1 "$rc_file" | od -An 
 fi
 
 printf '%s\n' "$line" >> "$rc_file"
-mkdir -p "$HOME/.palugada"
-printf 'guard=%s\n' "$guard" > "$HOME/.palugada/last-install"
+{
+  printf 'rc=%s\n' "$rc_file"
+  printf 'guard=%s\n' "$guard"
+  printf 'rc_existed=%s\n' "$rc_existed"
+} > "$state_home/last-install"
 
 printf 'palugada: terpasang. Buka terminal baru, atau: source %s\n' "$rc_file"

@@ -7,7 +7,9 @@
 # pack:/description:, lalu blok commands: dengan anak indent-2 (nama) dan
 # indent-4 (as:/meme:). Baris lain di dalam blok TIDAK didiamkan — dicetak
 # ke stderr sebagai palugada_parse_packs_skip: agar validator menolaknya.
-set -uo pipefail
+#
+# CATATAN (final review C2): file ini di-source ke script lain (validator,
+# generator) yang sudah set opsi masing-masing — dilarang memanggil `set` di sini.
 
 palugada_parse_packs() {
   if [ "$#" -eq 0 ]; then
@@ -17,13 +19,13 @@ palugada_parse_packs() {
   # -v sq="'" : kutip tunggal diteruskan sebagai variabel — escape \x27
   # bukan POSIX dan pecah diam-diam di awk macOS (DeepSeek review #4).
   awk -v sq="'" '
-    BEGIN { in_commands = 0; name = ""; as_val = ""; meme_val = "" }
+    BEGIN { in_commands = 0; name = ""; as_val = ""; meme_val = ""; after_val = 0 }
 
     # Reset state per file — tanpa ini, blok commands: file sebelumnya
     # "bocor" ke header file berikutnya (bug multi-file).
     FNR == 1 {
-      if (name != "") print name "\t" as_val "\t" meme_val
-      in_commands = 0; name = ""; as_val = ""; meme_val = ""
+      if (name != "") print name "\t" as_val "\t" meme_val "\t" after_val
+      in_commands = 0; name = ""; as_val = ""; meme_val = ""; after_val = 0
     }
 
     # komentar & baris kosong diabaikan
@@ -34,9 +36,9 @@ palugada_parse_packs() {
 
     # nama command baru: indent-2, "nama:"
     /^  [^ ]/ && /^  [A-Za-z0-9_-]+:/ {
-      if (name != "") print name "\t" as_val "\t" meme_val
+      if (name != "") print name "\t" as_val "\t" meme_val "\t" after_val
       sub(/^  /, ""); sub(/:.*/, "")
-      name = $0; as_val = ""; meme_val = ""
+      name = $0; as_val = ""; meme_val = ""; after_val = 0
       next
     }
 
@@ -48,6 +50,13 @@ palugada_parse_packs() {
     /^    meme:/ {
       line = $0; sub(/^    meme:[ ]*/, "", line)
       meme_val = unquote(line); next
+    }
+    /^    meme_after:/ {
+      line = $0; sub(/^    meme_after:[ ]*/, "", line)
+      gsub(/^[ \t]+|[ \t]+$/, "", line)
+      if (line == "true" || line == "1") after_val = 1
+      else after_val = 0
+      next
     }
 
     # DeepSeek #3: baris apa pun di dalam blok yang tidak dikenali —
@@ -86,7 +95,7 @@ palugada_parse_packs() {
     }
 
     END {
-      if (name != "") print name "\t" as_val "\t" meme_val
+      if (name != "") print name "\t" as_val "\t" meme_val "\t" after_val
     }
   ' "$@"
 }

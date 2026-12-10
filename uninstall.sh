@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Uninstaller palugada-sh — pasangan install.sh (PRD §4.5).
 # Kontrak: rc file kembali IDENTIK byte-per-byte dengan sebelum install,
-# dan state milik kita (~/.palugada) ikut dibersihkan.
+# dan seluruh state milik kita (~/.palugada) ikut dibersihkan ("nol bekas").
 # Idempotent: rc tanpa penanda = tidak ada yang dilakukan, tetap exit 0.
 # Run: bash uninstall.sh   (deteksi shell dari $SHELL, sama seperti install.sh)
 set -euo pipefail
 
 MARKER="# palugada-sh"
-PALUGADA_HOME="${PALUGADA_HOME:-$HOME/.palugada}"
+state_home="${PALUGADA_HOME:-$HOME/.palugada}"
 
 case "${SHELL:-}" in
   */bash) rc_file="$HOME/.bashrc" ;;
@@ -23,22 +23,33 @@ if [ ! -f "$rc_file" ] || ! grep -qF "$MARKER" "$rc_file"; then
   exit 0
 fi
 
-# Hapus persis baris bertanda penanda (grep -vF: tanpa regex, tanpa surprises).
+# Hapus persis baris bertanda penanda.
+# grep -vF exit 1 saat SEMUA baris tereliminasi — itu bukan error (final review C4):
+# rc yang isinya cuma baris kita harus berakhir kosong, bukan bikin script mati.
 tmp="$(mktemp)"
-grep -vF "$MARKER" "$rc_file" > "$tmp"
+grep -vF "$MARKER" "$rc_file" > "$tmp" || [ $? -eq 1 ]
 
-# Balikkan newline penjagaan: installer mencatat '1' bila ia menambah \n
-# sebelum baris kita (karena rc asli tidak berakhir newline). Tanpa catatan
-# itu kita tidak bisa membedakan newline milik pengguna vs milik installer.
-if [ -f "$PALUGADA_HOME/last-install" ]; then
-  if [ "$(tail -n 1 "$PALUGADA_HOME/last-install")" = "guard=1" ] && [ -s "$tmp" ]; then
-    # Pangkas SATU newline yang ditambahkan installer.
-    printf '%s' "$(cat "$tmp")" > "$tmp"
-  fi
-  rm -f "$PALUGADA_HOME/last-install"
+# Balikkan newline penjagaan: installer mencatat 'guard=1' bila ia menambah \n
+# sebelum baris kita (karena rc asli tidak berakhir newline).
+if [ -f "$state_home/last-install" ] && grep -q '^guard=1$' "$state_home/last-install" && [ -s "$tmp" ]; then
+  # Pangkas SATU newline yang ditambahkan installer.
+  printf '%s' "$(cat "$tmp")" > "$tmp"
 fi
 
-cat "$tmp" > "$rc_file"
+# Final review M2: rc yang DIBUAT oleh installer dan kini kosong → hapus.
+if [ ! -s "$tmp" ]; then
+  if [ -f "$state_home/last-install" ] && grep -q '^rc_existed=0$' "$state_home/last-install"; then
+    rm -f "$rc_file"
+  else
+    cat "$tmp" > "$rc_file"
+  fi
+else
+  cat "$tmp" > "$rc_file"
+fi
 rm -f "$tmp"
+
+# Final review I2: seluruh state milik kita ikut dibersihkan.
+rm -f "$state_home/status" "$state_home/last-install"
+rmdir "$state_home" 2>/dev/null || true
 
 printf 'palugada: %s dibersihkan. Sampai jumpa, nak.\n' "$rc_file"

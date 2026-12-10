@@ -32,7 +32,7 @@ MEME="Kelar beresin layar. {cmd}"
 test_on_prints_meme_then_runs_command() {
   palugada_set on
   local out
-  out="$(palugada_run clear "$MEME")"
+  out="$(palugada_run clear "$MEME" 0)"
   assert_contains "Kelar beresin layar. clear" "$out" "meme printed with {cmd} substituted"
   assert_contains "CLEARED:" "$out" "real command executed"
 }
@@ -40,20 +40,32 @@ test_on_prints_meme_then_runs_command() {
 test_off_is_silent_passthrough() {
   palugada_set off
   local out
-  out="$(palugada_run clear "$MEME")"
+  out="$(palugada_run clear "$MEME" 0)"
   assert_equals "CLEARED:" "$out" "off = real command only, silent"
   palugada_set on
 }
 
 test_args_passed_intact() {
   local out
-  out="$(palugada_run clear "Siapin piring." "dua kata" "ber'kutip")"
+  out="$(palugada_run clear "Siapin piring." 0 "dua kata" "ber'kutip")"
   assert_contains "CLEARED:dua kata ber'kutip" "$out" "args forwarded intact"
+}
+
+test_meme_after_runs_command_first() {
+  # Final review I1: meme_after=1 → CLEARED harus TERCETAK DULU, meme kemudian
+  # (clear menghapus layar — meme yang dicetak sebelum clear hilang dari layar).
+  local out
+  out="$(palugada_run clear "Kelar beresin layar. {cmd}" 1)"
+  local first last
+  first="$(printf '%s\n' "$out" | head -1)"
+  last="$(printf '%s\n' "$out" | tail -1)"
+  assert_equals "CLEARED:" "$first" "command output must come first when meme_after"
+  assert_equals "Kelar beresin layar. clear" "$last" "meme must come last when meme_after"
 }
 
 test_exit_status_forwarded() {
   local status=0
-  STUB_EXIT=3 palugada_run clear "meme" >/dev/null 2>&1 || status=$?
+  STUB_EXIT=3 palugada_run clear "meme" 0 >/dev/null 2>&1 || status=$?
   assert_equals 3 "$status" "exit status of real command must be forwarded"
 }
 

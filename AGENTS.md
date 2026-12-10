@@ -35,7 +35,11 @@ sampai PR mengubah dokumen ini di-merge.
 ## 3. Konvensi Kode (Bash)
 
 - Shell yang dipakai: `bash` (shebang `#!/usr/bin/env bash`), dengan `set -euo pipefail`
-  di setiap script.
+  di setiap **script berdiri sendiri** (install.sh, uninstall.sh, scripts/*.sh, test).
+  **KECUALI** (final review C2): file yang di-`source` ke shell pengguna —
+  `palugada.sh`, `engine/*.sh`, `engine/lib/*.sh` — **dilarang memanggil `set`**:
+  itu mengubah opsi shell interaktif user (errexit/nounset bocor) dan melanggar
+  janji `palugada off` = shell 100% normal (PRD §4.4).
 - Gaya: [ShellCheck](https://www.shellcheck.net/) **wajib lulus tanpa warning** untuk
   semua file `.sh` (dipasang di CI).
 - Nama fungsi internal engine diberi prefix `palugada_` untuk menghindari bentrok

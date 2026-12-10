@@ -6,7 +6,9 @@
 # dan TIDAK MEMASANG hook command_not_found apa pun (PRD §4.3 — kata kunci
 # terdaftar saja; command tak dikenal lewat begitu saja).
 
-PALUGADA_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Final review C3: BASH_SOURCE tak ada di zsh — pakai fallback $0 (di zsh asli,
+# $0 = path script saat di-source). Bentuk ini valid & benar di bash dan zsh.
+PALUGADA_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 
 # shellcheck source=engine/lib/switch.sh
 source "$PALUGADA_ROOT/engine/lib/switch.sh"

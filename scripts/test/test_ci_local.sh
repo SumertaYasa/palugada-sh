@@ -12,7 +12,6 @@ TEST_TMPDIR="$(new_tmpdir)"
 trap 'rm -rf "$TEST_TMPDIR"' EXIT
 
 run_ci_step() {
-  local label="$1"
   shift
   local out status=0
   out="$(cd "$REPO" && "$@" 2>&1)" || status=$?
@@ -33,7 +32,8 @@ test_shellcheck_available_and_clean() {
   local f status=0
   while IFS= read -r f; do
     [ -n "$f" ] || continue
-    shellcheck "$REPO/${f#./}" || status=1
+    # -e SC1091: sama persis dengan langkah CI (path source relatif & di-guard).
+    shellcheck -e SC1091 "$REPO/${f#./}" || status=1
   done < <(cd "$REPO" && find . -name '*.sh' -not -path './.git/*' -not -path './.superpowers/*')
   assert_equals 0 "$status" "shellcheck must pass for all .sh files"
 }
@@ -52,6 +52,17 @@ test_wrappers_are_fresh() {
 
 test_full_test_suite_passes() {
   run_ci_step "suite" bash "$REPO/scripts/test/run-all.sh"
+}
+
+test_exec_bits_are_set() {
+  # Final review C1: Git Bash Windows menyamarkan exec bit; Linux/macOS
+  # checkout butuh mode 100755 di index git — tanpa itu ./install.sh = Permission denied.
+  local out
+  out="$(cd "$REPO" && git ls-files -s install.sh uninstall.sh)"
+  assert_contains "100755" "$out" "install/uninstall must be 100755 in git index"
+  local nonexec
+  nonexec="$(cd "$REPO" && git ls-files -s '*.sh' | grep -v 100755 || true)"
+  assert_equals "" "$nonexec" "every tracked .sh must be 100755"
 }
 
 run_all_tests

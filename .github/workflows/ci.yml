@@ -28,9 +28,11 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y shellcheck
 
       - name: Lint semua script
+        # SC1091 (source tidak ter-resolve) disupresikan eksplisit: path source
+        # kita relatif lokasi file & di-guard `type -t` — bukan risiko nyata.
         run: |
           find . -name '*.sh' -not -path './.git/*' -not -path './.superpowers/*' \
-            -print0 | xargs -0 shellcheck
+            -print0 | xargs -0 shellcheck -e SC1091
 
       - name: Validasi pack
         run: ./scripts/validate-packs.sh packs/*.pack.yaml
@@ -42,3 +44,7 @@ jobs:
 
       - name: Suite test
         run: bash scripts/test/run-all.sh
+
+      - name: Smoke test zsh
+        if: matrix.shell == 'zsh'
+        run: bash scripts/test/test_zsh.sh

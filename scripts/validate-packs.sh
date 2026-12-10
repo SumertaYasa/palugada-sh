@@ -17,11 +17,10 @@ if [ $# -eq 0 ]; then
   exit 2
 fi
 
-# DeepSeek #5: builtin/keyword yang mengeksekusi kode DILARANG sebagai 'as' —
-# lewat wrapper, args user akan menjadi kode bagi mereka.
-PALUGADA_BANNED_AS=" eval exec source . command builtin trap set unset alias
- declare local typeset let read export readonly shopt enable hash getopts
- sudo env sh bash xargs"
+# Final review I5: PRD §5.2 = ALLOWLIST ("command dasar yang diizinkan"),
+# bukan denylist — permukaan tertutup, bukan daftar larangan yang bocor.
+# Menambah command dasar baru = perubahan eksplisit lewat PR.
+PALUGADA_ALLOWED_AS=" clear mkdir touch rmdir sleep true false wait"
 
 errors=0
 report() {
@@ -59,8 +58,8 @@ for pack in "$@"; do
     report "$pack" "tidak ada command sama sekali (blok 'commands:' kosong atau salah format)"
   fi
 
-  # Per-command: nama, as, meme
-  while IFS=$'\t' read -r cmd as_val meme; do
+  # Per-command: nama, as, meme, meme_after
+  while IFS=$'\t' read -r cmd as_val meme after; do
     case "$cmd" in
       *[!a-z0-9-]* | "" | [0-9]*)
         report "$pack" "nama command tidak sah: '$cmd' (harus ^[a-z][a-z0-9-]*\$ — huruf di depan, tanpa angka depan)"
@@ -68,13 +67,20 @@ for pack in "$@"; do
         ;;
     esac
     # 'as' wajib SATU KATA huruf-kecil diawali huruf — anchored regex (glob
-    # `[a-z][a-z0-9_-]*` diam-diam mengizinkan teks apa pun setelahnya).
+    # `[a-z][a-z0-9_-]*` diam-diam mengizinkan teks apa pun setelahnya) —
+    # lalu WAJIB ada di allowlist (PRD §5.2).
     if [[ ! "$as_val" =~ ^[a-z][a-z0-9_-]*$ ]]; then
       report "$pack" "command '$cmd': 'as' tidak sah: '$as_val' (harus satu kata command dasar, tanpa path/metacharacter)"
-    elif [[ " $PALUGADA_BANNED_AS " == *" $as_val "* ]]; then
-      report "$pack" "command '$cmd': 'as' dilarang: '$as_val' (bisa mengeksekusi args user sebagai kode)"
+    elif [[ " $PALUGADA_ALLOWED_AS " != *" $as_val "* ]]; then
+      report "$pack" "command '$cmd': 'as' tidak ada di allowlist: '$as_val' (yang diizinkan:$PALUGADA_ALLOWED_AS)"
     fi
     [ -n "$meme" ] || report "$pack" "command '$cmd': 'meme' wajib non-kosong"
+    case "${after:-0}" in
+      0 | 1) : ;;
+      *)
+        report "$pack" "command '$cmd': 'meme_after' tidak sah: '$after' (pakai true/false)"
+        ;;
+    esac
     # DeepSeek #3: meme berupa block scalar YAML (|, >, |-, >-) tidak sah.
     case "$meme" in
       "|" | ">" | "|-" | ">-")

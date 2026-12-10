@@ -14,9 +14,11 @@ commands:
   kelar:
     as: clear
     meme: "Kelar beresin layar. Emak bangga."
+    meme_after: true   # clear menghapus layar — punchline dicetak SETELAH clear
   celar:
     as: clear
     meme: "Celar? Maksud lu 'kelar'? Sama-sama, nak."
+    meme_after: true
   siapin-piring:
     as: mkdir
     meme: "Waduh, mau makan, ya? Piring udah disiapin: {args}."

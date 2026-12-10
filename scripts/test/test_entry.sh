@@ -63,4 +63,12 @@ test_off_makes_wrapper_silent() {
   assert_contains "Kelar beresin layar." "$out" "on: meme back"
 }
 
+test_source_does_not_change_shell_options() {
+  # Final review C2: library yang di-source DILARANG mengubah opsi shell user —
+  # errexit/nounset aktif bisa mematikan prompt/completion/script user.
+  local out
+  out="$(bash -c 'a="$-"; source "'"$REPO"'/palugada.sh" >/dev/null 2>&1; b="$-"; if [ "$a" = "$b" ]; then echo SAME; else echo "CHANGED:$a->$b"; fi')"
+  assert_equals "SAME" "$out" "sourcing must not change shell options"
+}
+
 run_all_tests
