@@ -1,0 +1,10 @@
+# logs & temp
+*.log
+tmp/
+
+# OS / editor artifacts
+.DS_Store
+*.swp
+
+# superpowers scratch (ledger, briefs, review packages)
+.superpowers/
