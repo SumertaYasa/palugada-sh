@@ -56,4 +56,57 @@ test_rejects_bad_command_name() {
   assert_equals 1 "$status" "uppercase command name must exit 1"
 }
 
+test_rejects_uppercase_as_even_in_utf8_locale() {
+  # DeepSeek #1: [a-z] pada regex = locale-dependent; CLEAR/cléar tidak boleh lolos.
+  local f="$TEST_TMPDIR/upper.pack.yaml"
+  printf 'pack: upper\ndescription: "x"\ncommands:\n  salam:\n    as: CLEAR\n    meme: "hai"\n' > "$f"
+  local status=0
+  validator "$f" >/dev/null 2>&1 || status=$?
+  assert_equals 1 "$status" "uppercase AS must be rejected regardless of locale"
+}
+
+test_rejects_accented_as() {
+  local f="$TEST_TMPDIR/accent.pack.yaml"
+  printf 'pack: accent\ndescription: "x"\ncommands:\n  salam:\n    as: cléar\n    meme: "hai"\n' > "$f"
+  local status=0
+  validator "$f" >/dev/null 2>&1 || status=$?
+  assert_equals 1 "$status" "accented chars must be rejected regardless of locale"
+}
+
+test_rejects_dangerous_builtins_as() {
+  # DeepSeek #5: as: eval / exec / source mengubah args user jadi kode.
+  local f="$TEST_TMPDIR/evil.pack.yaml"
+  printf 'pack: evil\ndescription: "x"\ncommands:\n  jahat:\n    as: eval\n    meme: "hai"\n' > "$f"
+  local status=0
+  validator "$f" >/dev/null 2>&1 || status=$?
+  assert_equals 1 "$status" "as: eval must be rejected"
+}
+
+test_rejects_pack_without_any_command() {
+  # DeepSeek #3: commands: kosong tidak boleh hijau senyap.
+  local f="$TEST_TMPDIR/nocmds.pack.yaml"
+  printf 'pack: nocmds\ndescription: "x"\ncommands:\n' > "$f"
+  local status=0
+  validator "$f" >/dev/null 2>&1 || status=$?
+  assert_equals 1 "$status" "pack without commands must be rejected"
+}
+
+test_rejects_block_scalar_meme() {
+  # DeepSeek #3: meme: | harus ditolak, bukan jadi meme literal "|".
+  local f="$TEST_TMPDIR/blocks.pack.yaml"
+  printf 'pack: blocks\ndescription: "x"\ncommands:\n  a:\n    as: clear\n    meme: |\n' > "$f"
+  local status=0
+  validator "$f" >/dev/null 2>&1 || status=$?
+  assert_equals 1 "$status" "block scalar meme must be rejected"
+}
+
+test_rejects_leading_digit_command_name() {
+  # DeepSeek #12 (parsial): 9lives() = function bash tak sah; hyphen tetap sah.
+  local f="$TEST_TMPDIR/digit.pack.yaml"
+  printf 'pack: digit\ndescription: "x"\ncommands:\n  9lives:\n    as: clear\n    meme: "hai"\n' > "$f"
+  local status=0
+  validator "$f" >/dev/null 2>&1 || status=$?
+  assert_equals 1 "$status" "leading-digit command name must be rejected"
+}
+
 run_all_tests

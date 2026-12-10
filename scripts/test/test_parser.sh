@@ -29,7 +29,11 @@ test_ignores_comments_blank_lines_and_header() {
   local out
   out="$(palugada_parse_packs "$FIXTURE")"
   assert_equals 2 "$(printf '%s\n' "$out" | wc -l)" "exactly two command lines"
-  assert_status 1 -- bash -c "printf '%s\n' \"\$(palugada_parse_packs '$FIXTURE' 2>/dev/null)\" | grep -q -e '^#' -e '^pack:' -e '^description:'"
+  # DeepSeek #6: uji di shell yang sama — bash -c tidak melihat fungsi lokal.
+  # status 1 = ada baris header/komentar yang bocor ke TSV (harusnya 0).
+  local status=0
+  printf '%s\n' "$out" | grep -q -e '^#' -e '^pack:' -e '^description:' && status=1
+  assert_equals 0 "$status" "no header or comment lines in TSV output"
 }
 
 test_multiple_files_emitted_in_order() {

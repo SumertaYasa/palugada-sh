@@ -2,14 +2,29 @@
 # Parser pack YAML → TSV: command<TAB>as<TAB>meme per baris.
 # Dipakai oleh: engine/wrappers.sh generator, validator.
 # Run: source file ini lalu panggil palugada_parse_packs <pack.yaml>...
-set -euo pipefail
+#
+# Subset YAML yang dikenali (PRD §4.2): komentar, baris kosong, header
+# pack:/description:, lalu blok commands: dengan anak indent-2 (nama) dan
+# indent-4 (as:/meme:). Baris lain di dalam blok TIDAK didiamkan — dicetak
+# ke stderr sebagai palugada_parse_packs_skip: agar validator menolaknya.
+set -uo pipefail
 
-# Palugada pack files memakai subset YAML tetap (lihat PRD §4.2):
-#   pack:, description:, commands:, lalu per command: nama, as, meme.
-# Parser sengaja hanya mengenali subset itu — YAML penuh bukan tujuan.
 palugada_parse_packs() {
-  awk '
+  if [ "$#" -eq 0 ]; then
+    printf '%s: butuh minimal satu file pack\n' "${FUNCNAME[0]}" >&2
+    return 2
+  fi
+  # -v sq="'" : kutip tunggal diteruskan sebagai variabel — escape \x27
+  # bukan POSIX dan pecah diam-diam di awk macOS (DeepSeek review #4).
+  awk -v sq="'" '
     BEGIN { in_commands = 0; name = ""; as_val = ""; meme_val = "" }
+
+    # Reset state per file — tanpa ini, blok commands: file sebelumnya
+    # "bocor" ke header file berikutnya (bug multi-file).
+    FNR == 1 {
+      if (name != "") print name "\t" as_val "\t" meme_val
+      in_commands = 0; name = ""; as_val = ""; meme_val = ""
+    }
 
     # komentar & baris kosong diabaikan
     /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
@@ -18,7 +33,7 @@ palugada_parse_packs() {
     !in_commands { next }  # pack:/description: diabaikan
 
     # nama command baru: indent-2, "nama:"
-    /^  [^ ]/ && /^[^#]/ && /^  [A-Za-z0-9_-]+:/ {
+    /^  [^ ]/ && /^  [A-Za-z0-9_-]+:/ {
       if (name != "") print name "\t" as_val "\t" meme_val
       sub(/^  /, ""); sub(/:.*/, "")
       name = $0; as_val = ""; meme_val = ""
@@ -35,14 +50,23 @@ palugada_parse_packs() {
       meme_val = unquote(line); next
     }
 
+    # DeepSeek #3: baris apa pun di dalam blok yang tidak dikenali —
+    # jangan hilang senyap (misal indentasi 4-space konsisten di seluruh pack).
+    {
+      print "palugada_parse_packs_skip: baris tak dikenal: " $0
+      next
+    }
+
     function unquote(s) {
       gsub(/^[ \t]+|[ \t]+$/, "", s)
       if (s ~ /^".*"$/) {
+        # kutip-ganda: escape \\ dan \" diproses kiri ke kanan
         s = unescape(substr(s, 2, length(s) - 2))
       }
-      else if (s ~ /^\x27.*\x27$/) {
+      else if (s ~ "^" sq ".*" sq "$") {
+        # kutip-tunggal YAML: escape = menggandakan kutip (dua kutip jadi satu)
         s = substr(s, 2, length(s) - 2)
-        gsub(/\x27\x27/, "\x27", s)  # YAML: '' = kutip tunggal literal
+        gsub(sq sq, sq, s)
       }
       return s
     }
